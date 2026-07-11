@@ -30,8 +30,10 @@ internal final class ToastManager: ObservableObject {
   }
 
   internal func remove(_ model: ToastModel) {
-    if let index = self.models.firstIndex(where: { $0 === model }) {
-      self.models.remove(at: index)
+    withAnimation(.spring(duration: removalAnimationDuration)) {
+      if let index = self.models.firstIndex(where: { $0 === model }) {
+        self.models.remove(at: index)
+      }
     }
     if models.isEmpty {
       dismissOverlayTask = Task {
