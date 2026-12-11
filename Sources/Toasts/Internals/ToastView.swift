@@ -55,17 +55,27 @@ internal struct ToastView: View {
     .font(.system(size: 16, weight: .medium))
   }
 
+  @ViewBuilder
   private var messageView: some View {
-    ZStack(alignment: .leading) {
+    if #available(iOS 16.0, *) {
       Text(model.message)
         .lineLimit(1)
         .truncationMode(.tail)
-        .id(model.message)
-        .transition(messageTransition)
+        .monospacedDigit()
+        .contentTransition(reduceMotion ? .opacity : .numericText())
+        .animation(.spring(response: 0.32, dampingFraction: 0.82), value: model.message)
+    } else {
+      ZStack(alignment: .leading) {
+        Text(model.message)
+          .lineLimit(1)
+          .truncationMode(.tail)
+          .id(model.message)
+          .transition(messageTransition)
+      }
+      .frame(height: 22, alignment: .leading)
+      .clipped()
+      .animation(.spring(response: 0.32, dampingFraction: 0.82), value: model.message)
     }
-    .frame(height: 22, alignment: .leading)
-    .clipped()
-    .animation(.spring(response: 0.32, dampingFraction: 0.82), value: model.message)
   }
 
   private var messageTransition: AnyTransition {
